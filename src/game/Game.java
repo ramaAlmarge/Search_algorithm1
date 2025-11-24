@@ -206,6 +206,55 @@ public class Game {
         System.out.println("BFS: no solution. generated=" + generated + " explored=" + explored);
         return null;
     }
+    /**
+ * Depth-First Search (iterative) using an explicit stack.
+ * Returns the path (start ... goal) or null if no solution.
+ */
+public static List<State> DFS(State start) {
+    if (start == null) return null;
+
+    java.util.Stack<State> stack = new java.util.Stack<>();
+    Map<String, State> visited = new HashMap<>();
+
+    start.setParent(null);
+    stack.push(start);
+    visited.put(start.toString(), start);
+
+    int explored = 0;
+    int generated = 1;
+
+    while (!stack.isEmpty()) {
+        State current = stack.pop();
+        explored++;
+
+        if (current.isFinal()) {
+            System.out.println("DFS: solution found. generated=" + generated + " explored=" + explored);
+            return buildPath(current);
+        }
+
+        // توليد الحالات التالية
+        // IMPORTANT: لِأننا نستخدم ستاك ونريد سلوك DFS مماثل للنسخة العودية،
+        // يمكن عكس ترتيب getNextStates() هنا لو تحب ترتيبًا معينًا.
+        List<State> children = current.getNextStates();
+
+        // نحرّك الأطفال إلى الستاك بدون زيارة المكررة.
+        // نضيفهم عكس الترتيب حتى يتم استكشاف الأول أولاً (اختياري حسب رغبتك).
+        for (int i = children.size() - 1; i >= 0; i--) {
+            State next = children.get(i);
+            String key = next.toString();
+            if (!visited.containsKey(key)) {
+                next.setParent(current);
+                visited.put(key, next);
+                stack.push(next);
+                generated++;
+            }
+        }
+    }
+
+    System.out.println("DFS: no solution. generated=" + generated + " explored=" + explored);
+    return null;
+}
+
 
     private static List<State> buildPath(State goal) {
         List<State> path = new ArrayList<>();
